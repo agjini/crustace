@@ -14,7 +14,7 @@ mod error;
 mod header;
 
 fn main() {
-    let Ok(pool) = ThreadPool::build(0) else {
+    let Ok(pool) = ThreadPool::build(4) else {
         println!("Thread pool creation error : size is zero");
         return;
     };

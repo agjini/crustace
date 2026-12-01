@@ -1,4 +1,14 @@
-pub struct ThreadPool;
+use std::thread;
+use std::thread::JoinHandle;
+
+struct Worker {
+    id: usize,
+    thread: JoinHandle<()>,
+}
+
+pub struct ThreadPool {
+    threads: Vec<Worker>,
+}
 
 #[derive(Debug)]
 pub struct PoolCreationError;
@@ -11,16 +21,17 @@ impl ThreadPool {
     /// # Panics
     ///
     /// The `new` function will panic if the size is zero.
-    pub fn new(size: usize) -> ThreadPool {
-        assert!(size > 0, "A threadPool cannot has size of {}", size);
-        ThreadPool
-    }
-
     pub fn build(size: usize) -> Result<ThreadPool, PoolCreationError> {
         if size == 0 {
             Err(PoolCreationError)
         } else {
-            Ok(ThreadPool)
+            let mut threads = Vec::with_capacity(size);
+
+            for id in 0..size {
+                threads.push(Worker::new(id));
+            }
+
+            Ok(ThreadPool { threads })
         }
     }
 
@@ -29,5 +40,12 @@ impl ThreadPool {
         F: FnOnce() + Send + 'static,
     {
         job()
+    }
+}
+
+impl Worker {
+    fn new(id: usize) -> Self {
+        let thread = thread::spawn(|| {});
+        Self { id, thread }
     }
 }
