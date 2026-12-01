@@ -14,8 +14,12 @@ mod error;
 mod header;
 
 fn main() {
+    let Ok(pool) = ThreadPool::build(0) else {
+        println!("Thread pool creation error : size is zero");
+        return;
+    };
+
     let listener = TcpListener::bind("127.0.0.1:7878").unwrap();
-    let pool = ThreadPool::new(0);
 
     for stream in listener.incoming() {
         let stream = stream.unwrap();
